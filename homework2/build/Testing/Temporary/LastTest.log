@@ -1,0 +1,43 @@
+Start testing: Dec 02 14:04 CST
+----------------------------------------------------------
+1/1 Testing: test_command
+1/1 Test: test_command
+Command: "/home/xujiacheng/LinuxCoding/homework2/build/bin/test_command"
+Directory: /home/xujiacheng/LinuxCoding/homework2/build
+"test_command" start time: Dec 02 14:04 CST
+Output:
+----------------------------------------------------------
+Running main() from /home/xujiacheng/LinuxCoding/homework2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from LLCommandTest
+[ RUN      ] LLCommandTest.FileDetails
+Testing LLCommand - File details:
+-rw-r--r--   1 xujiacheng xujiacheng        4 Dec 02 14:04 test_file.tmp
+[       OK ] LLCommandTest.FileDetails (0 ms)
+[ RUN      ] LLCommandTest.DirectoryListing
+Testing LLCommand - Directory listing:
+-rw-r--r--   1 xujiacheng xujiacheng      619 Dec 02 13:52 CTestTestfile.cmake
+-rw-r--r--   1 xujiacheng xujiacheng     1848 Dec 02 12:50 cmake_install.cmake
+-rw-r--r--   1 xujiacheng xujiacheng     9520 Dec 02 13:52 Makefile
+-rw-r--r--   1 xujiacheng xujiacheng    21236 Dec 02 12:50 CMakeCache.txt
+drwxr-xr-x   2 xujiacheng xujiacheng     4096 Dec 02 12:50 lib
+drwxr-xr-x   2 xujiacheng xujiacheng     4096 Dec 02 14:04 bin
+drwxr-xr-x   3 xujiacheng xujiacheng     4096 Dec 02 13:53 Testing
+drwxr-xr-x   5 xujiacheng xujiacheng     4096 Dec 02 12:50 _deps
+drwxr-xr-x   5 xujiacheng xujiacheng     4096 Dec 02 14:04 CMakeFiles
+[       OK ] LLCommandTest.DirectoryListing (0 ms)
+[----------] 2 tests from LLCommandTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 2 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"test_command" end time: Dec 02 14:04 CST
+"test_command" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 02 14:04 CST

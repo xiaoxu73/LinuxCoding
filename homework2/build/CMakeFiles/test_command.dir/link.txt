@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/test_command.dir/test_command.cpp.o CMakeFiles/test_command.dir/LLCommand.cpp.o -o bin/test_command  lib/libgtest_main.a lib/libgtest.a 
