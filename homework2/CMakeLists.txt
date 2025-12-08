@@ -26,10 +26,6 @@ FetchContent_Declare(
   GIT_TAG        v1.14.0
 )
 
-# 对Windows友好：使用共享CRT
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-
 FetchContent_MakeAvailable(googletest)
 
 include_directories(.)
@@ -45,4 +41,5 @@ add_executable(test_command
 target_link_libraries(test_command GTest::gtest_main)
 
 # 添加测试
-add_test(NAME test_command COMMAND test_command)
+include(GoogleTest)
+gtest_discover_tests(test_command)

@@ -1,1 +1,0 @@
-/usr/bin/c++ CMakeFiles/test_buffered_file.dir/test_buffered_file.cpp.o CMakeFiles/test_buffered_file.dir/BufferedFile.cpp.o -o bin/test_buffered_file  lib/libgtest_main.a lib/libgtest.a 

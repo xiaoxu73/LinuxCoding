@@ -9,19 +9,19 @@
 std::string LLCommand::getFileDetails(const std::string& filePath) {
     struct stat fileStat;
     
-    if (stat(filePath.c_str(), &fileStat) == -1) {
-        return "Cannot access '" + filePath + "': No such file or directory";
+    if (lstat(filePath.c_str(), &fileStat) == -1) {
+        return "无法访问" + filePath + "': 没有此文件或目录";
     }
     
-    std::stringstream ss;
+    std::stringstream ss;  // 创建一个字符串流，用于格式化输出
     
     // 文件类型和权限
     ss << formatPermissions(fileStat.st_mode) << " ";
     
-    // 硬链接数
+    // 硬链接数，setw设置流最小输出宽度
     ss << std::setw(3) << fileStat.st_nlink << " ";
     
-    // 所有者
+    // 所有者，最小输出宽度8并且左对齐
     struct passwd *pw = getpwuid(fileStat.st_uid);
     if (pw) {
         ss << std::left << std::setw(8) << pw->pw_name << " ";
@@ -37,13 +37,15 @@ std::string LLCommand::getFileDetails(const std::string& filePath) {
         ss << std::left << std::setw(8) << fileStat.st_gid << " ";
     }
     
-    // 文件大小
-    ss << std::right << std::setw(8) << formatFileSize(fileStat.st_size) << " ";
+    // 文件大小，最小输出宽度8并且右对齐
+    ss << std::right << std::setw(8) << std::to_string(fileStat.st_size) << " ";
     
     // 修改时间
-    ss << formatTime(fileStat.st_mtime) << " ";
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%b %d %H:%M", localtime(&fileStat.st_mtime));
+    ss << std::string(buffer) << " ";
     
-    // 文件名
+    // 文件名，如果路径中找到了斜杠，则只提取文件名部分
     size_t pos = filePath.find_last_of('/');
     if (pos != std::string::npos) {
         ss << filePath.substr(pos + 1);
@@ -59,6 +61,7 @@ std::vector<std::string> LLCommand::listDirectory(const std::string& dirPath) {
     DIR *dir;
     struct dirent *ent;
     
+    // 打开目录，读取目录项，并添加格式化目录项元信息到result向量中
     if ((dir = opendir(dirPath.c_str())) != NULL) {
         while ((ent = readdir(dir)) != NULL) {
             // 跳过当前目录和父目录
@@ -66,13 +69,7 @@ std::vector<std::string> LLCommand::listDirectory(const std::string& dirPath) {
                 continue;
             }
             
-            std::string fullPath;
-            if (dirPath == ".") {
-                fullPath = ent->d_name;
-            } else {
-                fullPath = dirPath + "/" + ent->d_name;
-            }
-            
+            std::string fullPath = dirPath + "/" + ent->d_name;
             result.push_back(getFileDetails(fullPath));
         }
         closedir(dir);
@@ -80,12 +77,13 @@ std::vector<std::string> LLCommand::listDirectory(const std::string& dirPath) {
         // 排序结果
         std::sort(result.begin(), result.end());
     } else {
-        result.push_back("Cannot access '" + dirPath + "': No such file or directory");
+        result.push_back("无法访问" + dirPath + "': 没有此文件或目录");
     }
     
     return result;
 }
 
+// 获取文件类型和权限字段后，返回格式化字符串
 std::string LLCommand::formatPermissions(mode_t mode) {
     std::string perms(10, '-');
     
@@ -121,14 +119,3 @@ char LLCommand::getFileType(mode_t mode) {
     return '?';
 }
 
-std::string LLCommand::formatFileSize(off_t size) {
-    std::stringstream ss;
-    ss << size;
-    return ss.str();
-}
-
-std::string LLCommand::formatTime(time_t time) {
-    char buffer[20];
-    strftime(buffer, sizeof(buffer), "%b %d %H:%M", localtime(&time));
-    return std::string(buffer);
-}
