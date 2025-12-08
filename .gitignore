@@ -1,0 +1,42 @@
+# 编译产物
+*.o
+*.obj
+*.exe
+*.exe~
+*.bin
+*.so
+*.dll
+*.dylib
+*.a
+
+# CMake相关
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+compile_commands.json
+_deps/
+
+# Google Test相关
+googletest-build/
+googletest-src/
+googletest-subbuild/
+
+# 编辑器相关
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 可执行文件
+merge_sort_tests
+test_buffered_file
+test_command
+
+# 日志文件
+*.log

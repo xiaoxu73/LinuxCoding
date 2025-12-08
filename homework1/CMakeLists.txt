@@ -24,10 +24,6 @@ FetchContent_Declare(
   GIT_TAG        v1.14.0
 )
 
-# 设置Google Test选项
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-
 FetchContent_MakeAvailable(googletest)
 
 include_directories(.)
@@ -40,4 +36,5 @@ add_executable(test_buffered_file test_buffered_file.cpp ${SRCS})
 target_link_libraries(test_buffered_file GTest::gtest_main)
 
 # 添加测试
-add_test(NAME test_buffered_file COMMAND test_buffered_file)
+include(GoogleTest)
+gtest_discover_tests(test_buffered_file)
