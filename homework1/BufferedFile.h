@@ -6,6 +6,8 @@
 #include <cstring>
 #include <unistd.h>
 
+#define BUFFER_SIZE 4096 // 缓冲区大小
+
 class BufferedFile {
 private:
     int fd;                                  // 文件描述符

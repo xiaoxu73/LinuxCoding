@@ -3,8 +3,6 @@ cmake_policy(SET CMP0135 NEW)  # 修复时间戳警告
 
 project(homework1)
 
-# 不要在这里设置 CMAKE_C_COMPILER / CMAKE_CXX_COMPILER，会报错
-
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 11)
 

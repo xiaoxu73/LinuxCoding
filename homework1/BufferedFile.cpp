@@ -8,8 +8,6 @@
 #include <algorithm>
 #include <cstring>
 
-#define BUFFER_SIZE 4096 // 缓冲区大小
-
 BufferedFile::BufferedFile()
     : fd(-1), read_buffer(nullptr), write_buffer(nullptr),read_buf_size(0), read_buf_pos(0), write_buf_pos(0), file_pos(0), write_buffer_dirty(false)
 {
@@ -46,7 +44,7 @@ int BufferedFile::open(const char *pathname, int flags, mode_t mode)
         return -1;
     }
 
-    // 分配缓冲区内存
+    // 分配读缓冲区内存
     if (!read_buffer) {
         read_buffer = (char *)malloc(BUFFER_SIZE);
         if (!read_buffer) {
@@ -56,6 +54,7 @@ int BufferedFile::open(const char *pathname, int flags, mode_t mode)
         }
     }
 
+    // 分配写缓冲区内存
     if (!write_buffer) {
         write_buffer = (char *)malloc(BUFFER_SIZE);
         if (!write_buffer) {
@@ -76,6 +75,7 @@ int BufferedFile::open(const char *pathname, int flags, mode_t mode)
 
 ssize_t BufferedFile::read(void *buf, size_t count)
 {
+    // 参数检查
     if (fd < 0 || !buf || count == 0)
     {
         errno = EINVAL;
@@ -85,6 +85,7 @@ ssize_t BufferedFile::read(void *buf, size_t count)
     char *user_buf = static_cast<char *>(buf);
     size_t total_read = 0;
 
+    // 循环读取数据直到全部读取
     while (total_read < count)
     {
         // 如果读缓冲区有数据，先从缓冲区读取
@@ -93,6 +94,7 @@ ssize_t BufferedFile::read(void *buf, size_t count)
             size_t available = read_buf_size - read_buf_pos;
             size_t to_read = std::min(count - total_read, available);
 
+            // 从缓冲区复制数据并更新位置
             memcpy(user_buf + total_read, read_buffer + read_buf_pos, to_read);
             read_buf_pos += to_read;
             total_read += to_read;
@@ -105,8 +107,9 @@ ssize_t BufferedFile::read(void *buf, size_t count)
             size_t remaining = count - total_read;
             if (remaining >= BUFFER_SIZE)
             {
-                // 直接读取到用户缓冲区
+                // 直接读取文件
                 ssize_t result = ::read(fd, user_buf + total_read, remaining);
+                // 读取失败，返回已读取数据或错误码
                 if (result <= 0)
                 {
                     if (total_read > 0)
@@ -123,6 +126,7 @@ ssize_t BufferedFile::read(void *buf, size_t count)
             {
                 // 填充读缓冲区
                 int fill_result = fill_read_buffer();
+                // 填充失败或文件结束，返回已读取数据或错误码
                 if (fill_result <= 0)
                 {
                     if (total_read > 0)
@@ -140,6 +144,7 @@ ssize_t BufferedFile::read(void *buf, size_t count)
 
 ssize_t BufferedFile::write(const void *buf, size_t count)
 {
+    // 参数检查
     if (fd < 0 || !buf || count == 0)
     {
         errno = EINVAL;
@@ -149,6 +154,7 @@ ssize_t BufferedFile::write(const void *buf, size_t count)
     const char *user_buf = static_cast<const char *>(buf);
     size_t total_written = 0;
 
+    // 循环写入数据直到全部写入
     while (total_written < count)
     {
         // 如果写缓冲区已满，需要先刷新
@@ -197,7 +203,7 @@ ssize_t BufferedFile::write(const void *buf, size_t count)
                 size_t available = BUFFER_SIZE - write_buf_pos;
                 size_t to_write = std::min(count - total_written, available);
 
-                // 将数据复制到写缓冲区
+                // 将数据复制到写缓冲区，并更新位置
                 memcpy(write_buffer + write_buf_pos, user_buf + total_written, to_write);
                 write_buf_pos += to_write;
                 total_written += to_write;
@@ -217,12 +223,6 @@ off_t BufferedFile::lseek(off_t offset, int whence)
         errno = EBADF;
         return -1;
     }
-
-    // // 在移动文件指针前，需要处理缓冲区
-    // if (whence == SEEK_SET && offset == file_pos)
-    // {
-    //     return file_pos;
-    // }
 
     // 如果写缓冲区有数据，需要先刷新
     if (write_buffer_dirty && flush_write_buffer() < 0)
@@ -274,10 +274,12 @@ int BufferedFile::flush_write_buffer()
         return 0;
     }
 
+    // 循环写入数据直到全部写入
     size_t total_written = 0;
     while (total_written < write_buf_pos)
     {
         ssize_t written = ::write(fd, write_buffer + total_written, write_buf_pos - total_written);
+        // 写入失败，返回错误码
         if (written <= 0)
         {
             if (errno == EINTR)
@@ -302,6 +304,7 @@ int BufferedFile::fill_read_buffer()
     read_buf_pos = 0;
 
     ssize_t bytes_read = ::read(fd, read_buffer, BUFFER_SIZE);
+    // 检查读取结果，返回读取的字节数或错误码
     if (bytes_read > 0)
     {
         read_buf_size = bytes_read;

@@ -11,6 +11,9 @@
 
 class LLCommand {
 public:
+    LLCommand();
+    ~LLCommand();
+    
     // 获取单个文件的详细信息
     static std::string getFileDetails(const std::string& filePath);
     

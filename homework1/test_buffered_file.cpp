@@ -10,7 +10,7 @@ class BufferedFileTest : public ::testing::Test {
 protected:
     void SetUp() override {
         // 创建临时文件用于测试
-        strcpy(temp_filename, "/tmp/buffered_file_test_XXXXXX");
+        strcpy(temp_filename, "/tmp/buffered_file_test");
         mkstemp(temp_filename);
     }
 
@@ -90,7 +90,7 @@ TEST_F(BufferedFileTest, LargeDataReadWrite) {
     ASSERT_EQ(bf.open(temp_filename, O_RDWR | O_CREAT, 0644), 0);
     
     // 创建较大数据进行测试
-    const size_t large_data_size = 10000;
+    const size_t large_data_size = 10 * 1024 * 1024; // 10 MB
     char* large_data = new char[large_data_size];
     
     // 填充数据
@@ -145,4 +145,60 @@ TEST_F(BufferedFileTest, ErrorHandling) {
     
     // 在未打开文件的情况下尝试关闭应该失败
     ASSERT_EQ(bf.close(), -1);
+}
+
+// 测试边界条件
+TEST_F(BufferedFileTest, BoundaryConditions) {
+    BufferedFile bf;
+    ASSERT_EQ(bf.open(temp_filename, O_RDWR | O_CREAT, 0644), 0);
+    
+    // 测试0字节读写
+    ASSERT_EQ(bf.read(nullptr, 0), -1);
+    ASSERT_EQ(bf.write(nullptr, 0), -1);
+    
+    // 测试单字节操作
+    char c = 'A';
+    ASSERT_EQ(bf.write(&c, 1), 1);
+    
+    // 测试缓冲区边界
+    char buffer[BUFFER_SIZE + 10];
+    ASSERT_EQ(bf.write(buffer, BUFFER_SIZE), BUFFER_SIZE);
+    
+    ASSERT_EQ(bf.close(), 0);
+}
+
+// 测试性能
+TEST_F(BufferedFileTest, PerformanceComparison) {
+    const int iterations = 1000000;
+    const char data = 'A';
+    
+    // 原生write性能测试
+    auto start_native = std::chrono::high_resolution_clock::now();
+    int fd = open(temp_filename, O_RDWR | O_CREAT, 0644);
+    for (int i = 0; i < iterations; ++i) {
+        write(fd, &data, 1);
+    }
+    close(fd);
+    auto end_native = std::chrono::high_resolution_clock::now();
+    
+    // 缓冲实现性能测试
+    BufferedFile bf;
+    bf.open(temp_filename, O_RDWR | O_CREAT, 0644);
+    auto start_buffered = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < iterations; ++i) {
+        bf.write(&data, 1);
+    }
+    bf.close();
+    auto end_buffered = std::chrono::high_resolution_clock::now();
+    
+    // 计算性能提升
+    auto native_time = std::chrono::duration_cast<std::chrono::microseconds>(end_native - start_native).count();
+    auto buffered_time = std::chrono::duration_cast<std::chrono::microseconds>(end_buffered - start_buffered).count();
+    
+    std::cout << "Native write time: " << native_time << " μs" << std::endl;
+    std::cout << "Buffered write time: " << buffered_time << " μs" << std::endl;
+    std::cout << "Performance improvement: " << (double)native_time/buffered_time << "x" << std::endl;
+    
+    // 验证性能提升显著
+    ASSERT_LT(buffered_time, native_time / 10); // 应该有至少10倍提升
 }

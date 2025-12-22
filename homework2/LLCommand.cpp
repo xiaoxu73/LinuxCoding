@@ -6,9 +6,16 @@
 #include <unistd.h>
 #include <cstring>
 
+LLCommand::LLCommand() {
+}
+
+LLCommand::~LLCommand() {
+}
+
 std::string LLCommand::getFileDetails(const std::string& filePath) {
-    struct stat fileStat;
+    struct stat fileStat; // 用于存储文件状态信息
     
+    // 获取文件状态信息，使用 lstat 以处理符号链接
     if (lstat(filePath.c_str(), &fileStat) == -1) {
         return "无法访问" + filePath + "': 没有此文件或目录";
     }
@@ -108,6 +115,7 @@ std::string LLCommand::formatPermissions(mode_t mode) {
     return perms;
 }
 
+// 获取文件类型，返回格式化字符
 char LLCommand::getFileType(mode_t mode) {
     if (S_ISREG(mode)) return '-';
     if (S_ISDIR(mode)) return 'd';
